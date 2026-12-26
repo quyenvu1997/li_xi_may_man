@@ -142,7 +142,7 @@ Các giới hạn bằng số là giá trị đề xuất, nên để trong cấ
 
 | Mã | Chức năng | Mô tả và ràng buộc | Mức |
 | --- | --- | --- | --- |
-| TG-01 | Mở link hoặc quét QR | Thấy tên cuộc, tên chủ trì, lời nhắn mở đầu và các mệnh giá. Không hiện số bao còn lại của từng mệnh giá | Bắt buộc |
+| TG-01 | Mở link hoặc quét QR | Thấy tên cuộc, tên chủ trì, lời nhắn mở đầu. Không hiện mệnh giá và số bao còn lại | Bắt buộc |
 | TG-02 | Nhập tên | 2 đến 40 ký tự. Nhắc ghi tên để chủ trì nhận ra | Bắt buộc |
 | TG-03 | Bốc thăm | Nút bị khóa ngay sau lần bấm đầu. Mất mạng giữa chừng thì mở lại link vẫn ra đúng kết quả đã lưu | Bắt buộc |
 | TG-04 | Xem kết quả | Mệnh giá trúng, lời chúc, hiệu ứng pháo giấy, giờ bốc, mã lượt bốc và trạng thái Chưa trao hoặc Đã trao | Bắt buộc |

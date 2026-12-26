@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, messageOf } from '@/lib/api';
 import { money, time, type MyDraw, type PublicState } from '@/lib/shared';
-import { Note } from './ui';
 
 const CLOSED = {
   notfound: ['Link không đúng', 'Bạn kiểm tra lại với người gửi nhé.'],
@@ -39,7 +38,7 @@ function Confetti() {
   return <div className="confetti" aria-hidden>{bits.map((style, i) => <i key={i} style={style} />)}</div>;
 }
 
-export function Participant({ code, initial, retentionDays }: { code: string; initial: PublicState; retentionDays: number }) {
+export function Participant({ code, initial }: { code: string; initial: PublicState }) {
   const [state, setState] = useState(initial);
   const [view, setView] = useState<View>(initial.kind);
   const [fresh, setFresh] = useState(false);
@@ -142,14 +141,7 @@ export function Participant({ code, initial, retentionDays }: { code: string; in
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn primary big" disabled={busy}>{busy ? 'Đang bốc…' : 'Bốc lì xì'}</button>
-        <p className="small muted">
-          Mỗi người bốc một lần. Trang lưu tên, kết quả và dấu hiệu nhận biết trình duyệt, mạng để tránh bốc trùng. Chỉ {campaign.hostName} xem được; dữ liệu tự xóa sau {retentionDays} ngày kể từ khi kết thúc.
-        </p>
       </form>
-      <div>
-        <p className="small" style={{ marginBottom: 8 }}>Trong bao có thể là</p>
-        <div className="notes">{campaign.values.map((v) => <Note key={v} value={v} />)}</div>
-      </div>
     </div>
   );
 }

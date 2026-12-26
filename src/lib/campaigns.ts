@@ -257,7 +257,7 @@ export async function getPublicState(id: string, browserId?: string, hostPhone?:
   ]);
   const c = snap.data() as Stored | undefined;
   if (!c) return { kind: 'notfound' };
-  const campaign = { id, name: c.name, hostName: c.hostName, message: c.message, values: c.denoms.map((d) => d.value) };
+  const campaign = { id, name: c.name, hostName: c.hostName, message: c.message };
   // Kiểm tra "đã bốc" trước "còn bao": người đã trúng luôn xem lại được kết quả.
   if (mine?.exists) return { kind: 'result', campaign, draw: toMyDraw(mine) };
   if (hostPhone && c.hostPhone === hostPhone) return { kind: 'own', campaign };

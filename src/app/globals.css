@@ -215,7 +215,6 @@ dialog.full .qr { max-width: min(92vw, 62dvh); }
 .play > * { max-width: 100%; }
 .play h1 { color: var(--gold); font-size: clamp(1.75rem, 7.5vw, 2.375rem); outline: none; }
 .play form { width: 100%; background: #fff; color: var(--ink); border-radius: 20px; padding: 18px; text-align: left; display: grid; gap: 14px; }
-.notes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .quote { outline: none; font-size: 1.125rem; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
 
 /* Bao lì xì */

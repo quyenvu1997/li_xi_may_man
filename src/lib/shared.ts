@@ -32,7 +32,7 @@ export type Draw = {
 export type MyDraw = Pick<Draw, 'name' | 'value' | 'wish' | 'at' | 'code' | 'delivered'>;
 export type PublicState = {
   kind: 'notfound' | 'draft' | 'open' | 'paused' | 'ended' | 'result' | 'own';
-  campaign?: { id: string; name: string; hostName: string; message: string; values: number[] };
+  campaign?: { id: string; name: string; hostName: string; message: string };
   draw?: MyDraw;
 };
 

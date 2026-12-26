@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { Participant } from '@/components/Participant';
 import { getPublicState } from '@/lib/campaigns';
-import { CFG } from '@/lib/config';
 import { BROWSER, currentHost } from '@/lib/session';
 
 type Props = { params: Promise<{ code: string }> };
@@ -22,5 +21,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { code } = await params;
-  return <main className="stage"><Participant code={code} initial={await load(code)} retentionDays={CFG.retentionDays} /></main>;
+  return <main className="stage"><Participant code={code} initial={await load(code)} /></main>;
 }

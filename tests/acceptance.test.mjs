@@ -173,6 +173,7 @@ test('KB 11, 12, 13: 100 người bốc 20 bao, khớp mệnh giá, tự kết t
   const denoms = [{ value: 20000, count: 10 }, { value: 50000, count: 6 }, { value: 100000, count: 3 }, { value: 500000, count: 1 }];
   const id = await open(host, denoms);
   const guests = await Promise.all(Array.from({ length: 100 }, () => guest(id)));
+  assert.deepEqual((await state(guests[0], id)).campaign.values, undefined, 'người bốc không thấy các mệnh giá');
   const t = Date.now(), took = [];
   const res = await Promise.all(guests.map((g) => pick(g, id).finally(() => took.push(Date.now() - t))));
   console.log(`100 người bốc cùng lúc: một nửa xong sau ${took[49]} ms, tất cả xong sau ${took[99]} ms`);
