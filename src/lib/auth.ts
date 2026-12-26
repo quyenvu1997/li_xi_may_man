@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomBytes, randomInt } from 'node:crypto';
 import { CFG, MINUTE } from './config';
-import { hmac, randomCode, safeEqual } from './crypto';
+import { hmac, safeEqual } from './crypto';
 import { db } from './db';
 import { AppError } from './http';
 import { sendMessage } from './zalo';
@@ -23,14 +23,18 @@ const vnDay = () => new Date(Date.now() + 7 * 60 * MINUTE).toISOString().slice(0
 const codeText = (code: string) =>
   `Mã đăng nhập Lì Xì May Mắn: ${code}\nMã dùng một lần, hết hạn sau ${CFG.codeMinutes} phút.\nKhông gửi mã này cho bất kỳ ai, kể cả người tự nhận là quản trị viên.`;
 
-export function normalizePhone(input: unknown): string {
+const toPhone = (input: unknown) => {
   const digits = String(input ?? '').replace(/[\s.\-()]/g, '').replace(/^(\+?84)(?=\d{9}$)/, '0');
-  if (!/^0[35789]\d{8}$/.test(digits)) throw new AppError(400, 'Số di động chưa đúng. Ví dụ: 0912 345 678.');
+  return /^0[35789]\d{8}$/.test(digits) ? digits : null;
+};
+export function normalizePhone(input: unknown): string {
+  const digits = toPhone(input);
+  if (!digits) throw new AppError(400, 'Số di động chưa đúng. Ví dụ: 0912 345 678.');
   return digits;
 }
 
 export type StartResult = { loginId: string; expiresAt: number; resendAt: number } & (
-  | { mode: 'link'; linkCode: string }
+  | { mode: 'link' }
   | { mode: 'code'; sent: 'ok' | 'quota' | 'fail' | 'wait' | 'day' }
 );
 
@@ -43,12 +47,12 @@ export async function startLogin(phoneInput: unknown): Promise<StartResult> {
   const host = (await col.hosts().doc(phone).get()).data();
 
   if (!host) {
-    const linkCode = 'LX' + randomCode(6);
+    // Bot không gửi được cho người chưa từng nhắn, nên lần đầu chủ trì nhắn số của mình cho bot để nối với phiên này.
     const batch = db().batch();
     batch.set(col.logins().doc(loginId), login);
-    batch.create(col.links().doc(linkCode), { loginId, expiresAt });
+    batch.set(col.links().doc(phone), { loginId, expiresAt: login.expiresAt });
     await batch.commit();
-    return { mode: 'link', loginId, linkCode: linkCode.replace('LX', 'LX-'), expiresAt, resendAt: now + CFG.resendSeconds * 1000 };
+    return { mode: 'link', loginId, expiresAt, resendAt: now + CFG.resendSeconds * 1000 };
   }
 
   const code = newCode();
@@ -123,7 +127,7 @@ export async function verifyLogin(loginId: string | undefined, codeInput: unknow
   return result;
 }
 
-const HELP = 'Chào bạn! Để đăng nhập trang chủ trì, bạn nhập số điện thoại trên web trước, rồi nhắn mã liên kết (LX...) hoặc nhắn MA vào đây.';
+const HELP = 'Chào bạn! Để đăng nhập trang chủ trì, bạn nhập số điện thoại trên web trước, rồi nhắn chính số đó vào đây để nhận mã.';
 
 /** Xử lý một tin nhắn gửi tới bot, trả về câu trả lời (null nếu bỏ qua). */
 export async function botReply(zaloId: string, zaloName: string, text: string, messageId: string): Promise<string | null> {
@@ -141,13 +145,14 @@ export async function botReply(zaloId: string, zaloName: string, text: string, m
   });
   if (!user) return null;
 
+  const phone = toPhone(text);
   const word = text.trim().toUpperCase().replace(/[\s-]/g, '');
   const code = newCode();
   const codeExpiresAt = now + CFG.codeMinutes * MINUTE;
 
-  if (/^LX[A-Z0-9]{6}$/.test(word)) {
-    const ok = await db().runTransaction(async (tx) => {
-      const linkRef = col.links().doc(word);
+  if (phone) {
+    const linked = await db().runTransaction(async (tx) => {
+      const linkRef = col.links().doc(phone);
       const link = (await tx.get(linkRef)).data();
       if (!link || link.expiresAt < now) return false;
       tx.update(col.logins().doc(link.loginId), {
@@ -157,15 +162,16 @@ export async function botReply(zaloId: string, zaloName: string, text: string, m
       tx.delete(linkRef);
       return true;
     });
-    return ok ? codeText(code) : 'Mã liên kết không đúng hoặc đã hết hạn. Bạn quay lại web để lấy mã mới nhé.';
+    if (linked) return codeText(code);
+    // Đã nối rồi thì nhắn lại số cũng như nhắn MA.
   }
 
-  if (word.normalize('NFC') === 'MA' || word.normalize('NFC') === 'MÃ') {
+  if (phone || word.normalize('NFC') === 'MA' || word.normalize('NFC') === 'MÃ') {
     if (!user.loginId) return HELP;
     const loginRef = col.logins().doc(user.loginId);
     const ok = await db().runTransaction(async (tx) => {
       const login = (await tx.get(loginRef)).data();
-      if (!login || login.expiresAt < now || login.zaloId !== zaloId) return false;
+      if (!login || login.expiresAt < now || login.zaloId !== zaloId || (phone && login.phone !== phone)) return false;
       tx.update(loginRef, { codeHash: codeHash(user.loginId, code), codeExpiresAt });
       return true;
     });

@@ -4,7 +4,7 @@ import { api, ApiError, messageOf } from '@/lib/api';
 import { Qr } from './ui';
 
 type Started = {
-  mode: 'link' | 'code'; linkCode?: string; sent?: 'ok' | 'quota' | 'fail' | 'wait' | 'day';
+  mode: 'link' | 'code'; sent?: 'ok' | 'quota' | 'fail' | 'wait' | 'day';
   expiresAt: number; resendAt: number; botUrl: string | null;
 };
 
@@ -98,14 +98,15 @@ export function Login({ simulate }: { simulate: boolean }) {
 
   return (
     <div className="stack">
-      <h2>{started.mode === 'link' ? 'Liên kết Zalo với số ' : 'Nhập mã cho số '}<span className="num">{phone}</span></h2>
+      <h2>Nhập mã cho số <span className="num">{phone}</span></h2>
       {started.mode === 'link' ? (
         <ol className="steps">
           <li>
-            <span className="label">Nhắn mã này cho Zalo Bot</span>
-            <div className="linkcode">{started.linkCode}</div>
+            <span className="label">Nhắn số điện thoại này cho Zalo Bot</span>
+            <p className="small muted">Chỉ cần làm một lần. Từ lần sau, bot tự gửi mã vào Zalo của bạn.</p>
+            <div className="linkcode">{phone}</div>
             <div className="row">
-              <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(started.linkCode!)}>Sao chép mã</button>
+              <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(phone)}>Sao chép số</button>
               {openBot}
             </div>
             {started.botUrl && (
@@ -129,14 +130,14 @@ export function Login({ simulate }: { simulate: boolean }) {
           {codeField}
         </>
       )}
-      {simulate && <BotSimulator suggestion={started.mode === 'link' ? started.linkCode! : 'MA'} />}
-      <p className="small muted num">
-        {now > 0 && (left > 0 ? `Mã còn hiệu lực ${clock(left)}` : started.mode === 'link' ? 'Mã liên kết đã hết hạn. Bạn lấy mã mới nhé.' : 'Mã đã hết hạn. Bạn gửi lại hoặc nhắn MA cho bot.')}
-      </p>
+      {simulate && <BotSimulator suggestion={started.mode === 'link' ? phone : 'MA'} />}
+      {started.mode === 'code' && <p className="small muted num">
+        {now > 0 && (left > 0 ? `Mã còn hiệu lực ${clock(left)}` : 'Mã đã hết hạn. Bạn gửi lại hoặc nhắn MA cho bot.')}
+      </p>}
       <div className="row between">
-        <button type="button" className="link" disabled={busy || wait > 0} onClick={() => start()}>
-          {started.mode === 'link' ? 'Lấy mã mới' : 'Gửi lại mã'}{wait > 0 && ` sau ${Math.ceil(wait / 1000)} giây`}
-        </button>
+        {started.mode === 'code' && <button type="button" className="link" disabled={busy || wait > 0} onClick={() => start()}>
+          Gửi lại mã{wait > 0 && ` sau ${Math.ceil(wait / 1000)} giây`}
+        </button>}
         <button type="button" className="link" onClick={() => { setStarted(null); setError(''); }}>Đổi số điện thoại</button>
       </div>
     </div>

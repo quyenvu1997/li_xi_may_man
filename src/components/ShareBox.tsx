@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import type { Campaign } from '@/lib/shared';
 import { Dialog, Qr } from './ui';
 
+const FB_APP_ID = process.env.NEXT_PUBLIC_FB_APP_ID;
+
 /** Ảnh QR kèm tên cuộc, để người nhận biết ảnh này là gì. */
 async function qrImage(url: string, title: string): Promise<File> {
   const qr = document.createElement('canvas');
@@ -37,11 +39,16 @@ export function ShareBox({ campaign, toast }: { campaign: Campaign; toast: (s: s
     if (e?.name !== 'AbortError') toast('Máy không mở được menu chia sẻ. Bạn sao chép link để gửi nhé.');
   });
 
-  /** Zalo và Messenger trên máy tính không có trang chia sẻ công khai: sao chép link rồi mở ứng dụng web. */
+  /** Luôn sao chép link trước, để vẫn dán được khi trang chia sẻ của Zalo hoặc Messenger không mở. */
   function copyThenOpen(app: string, site: string) {
-    copy().then((ok) => toast(ok ? `Đã sao chép link. Dán vào ${app} để gửi.` : 'Không sao chép được. Bạn chọn link và sao chép bằng tay nhé.'));
-    window.open(site, '_blank', 'noopener');
+    copy().then((ok) => toast(ok ? `Chọn người hoặc nhóm trong ${app}. Link cũng đã được sao chép để dán nếu cần.` : 'Không sao chép được. Bạn chọn link và sao chép bằng tay nhé.'));
+    window.open(site, '_blank', 'noopener,width=640,height=720');
   }
+  const zaloShare = () => `https://sp.zalo.me/share_inline?d=${encodeURIComponent(btoa(JSON.stringify({ url })))}`;
+  // Hộp gửi tin của Facebook cần App ID; chưa có thì chỉ mở được trang tin nhắn.
+  const messengerShare = () => FB_APP_ID
+    ? `https://www.facebook.com/dialog/send?${new URLSearchParams({ app_id: FB_APP_ID, link: url, redirect_uri: url })}`
+    : 'https://www.facebook.com/messages/';
   async function sendImage() {
     const file = await qrImage(url, campaign.name);
     if (phone && navigator.canShare?.({ files: [file] })) return systemShare({ files: [file], text: `${text} ${url}` });
@@ -66,11 +73,10 @@ export function ShareBox({ campaign, toast }: { campaign: Campaign; toast: (s: s
         <button className="btn" onClick={async () => toast((await copy()) ? 'Đã sao chép link.' : 'Không sao chép được. Bạn chọn link và sao chép bằng tay nhé.')}>Sao chép</button>
       </div>
       <div className="share">
-        <a className="btn" target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}>Facebook</a>
-        <button className="btn" onClick={() => (phone && 'share' in navigator ? systemShare({ title: campaign.name, text, url }) : copyThenOpen('Zalo', 'https://chat.zalo.me'))}>Zalo</button>
+        <button className="btn" onClick={() => (phone && 'share' in navigator ? systemShare({ title: campaign.name, text, url }) : copyThenOpen('Zalo', zaloShare()))}>Zalo</button>
         {phone
           ? <a className="btn" href={`fb-messenger://share/?link=${encodeURIComponent(url)}`}>Messenger</a>
-          : <button className="btn" onClick={() => copyThenOpen('Messenger', 'https://www.messenger.com')}>Messenger</button>}
+          : <button className="btn" onClick={() => copyThenOpen('Messenger', messengerShare())}>Messenger</button>}
       </div>
       <Dialog open={full} onClose={() => setFull(false)} label="Mã QR toàn màn hình" full>
         <div><h1>{campaign.name}</h1><p>Quét mã để bốc lì xì</p></div>

@@ -13,7 +13,7 @@ Hệ thống chỉ quản lý ai được bao nhiêu và đã trao hay chưa. Vi
 | Đăng nhập của chủ trì | Nhập số điện thoại, nhận mã qua Zalo, nhập mã trên màn hình |
 | Kênh gửi mã | Zalo Bot gói miễn phí. Lần đầu chủ trì mở bot và nhắn một tin để liên kết |
 | Cách tham gia | Một link chung kèm mã QR, nhiều người cùng truy cập |
-| Chia sẻ | Chia sẻ link và mã QR qua Facebook, Zalo, Messenger |
+| Chia sẻ | Chia sẻ link và mã QR qua Zalo, Messenger |
 | Chống bốc lại | Chặn bốc lần hai trên cùng trình duyệt. Thiết bị khác vẫn bốc được |
 | Màn hình kết quả | Hiện mệnh giá kèm một lời chúc vui vẻ, may mắn |
 | Quản lý kết quả | Chủ trì xem trên web và bấm để đổi giữa Chưa trao và Đã trao. Không cần xét duyệt, không gửi kết quả qua Zalo |
@@ -36,11 +36,11 @@ Hệ thống có hai vai trò. Chủ trì đăng nhập bằng số điện tho�
 
 ### Chủ trì
 
-1. Nhập số điện thoại. Lần đầu thì mở Zalo Bot và nhắn mã liên kết; các lần sau bot tự gửi mã.
+1. Nhập số điện thoại. Lần đầu thì mở Zalo Bot và nhắn chính số đó; các lần sau bot tự gửi mã.
 2. Nhập mã 6 số nhận trong Zalo vào màn hình web để vào trang quản lý.
 3. Tạo cuộc bốc thăm: đặt tên, nhập các mệnh giá và số lượng, thêm lời chúc riêng nếu muốn.
 4. Xem lại tổng số bao và tổng tiền, rồi bấm mở bốc thăm. Hệ thống sinh link và mã QR.
-5. Chia sẻ link hoặc mã QR qua Facebook, Zalo, Messenger.
+5. Chia sẻ link hoặc mã QR qua Zalo, Messenger.
 6. Theo dõi người bốc và kết quả trên web.
 7. Trao lì xì bên ngoài hệ thống, rồi bấm vào trạng thái để đổi từ Chưa trao sang Đã trao.
 
@@ -126,15 +126,16 @@ Các giới hạn bằng số là giá trị đề xuất, nên để trong cấ
 | CT-01 | Nhập số điện thoại | Số di động Việt Nam. Số đã liên kết thì bot gửi mã ngay; số mới thì hiện nút và mã QR mở bot | Bắt buộc |
 | CT-02 | Nhập mã | Màn hình hiện ô nhập mã 6 số, thời gian còn lại và nút gửi lại. Lần đầu thì tạo tài khoản. Giữ đăng nhập 30 ngày | Bắt buộc |
 | CT-03 | Tạo cuộc | Tên cuộc, lời nhắn mở đầu, giờ kết thúc (tùy chọn) | Bắt buộc |
-| CT-04 | Nhập mệnh giá | Mỗi dòng gồm mệnh giá (bội số của 1.000đ) và số lượng từ 1. Không trùng mệnh giá. Tối đa 20 mệnh giá, 500 bao mỗi cuộc | Bắt buộc |
+| CT-04 | Nhập mệnh giá | Mỗi dòng gồm mệnh giá (bội số của 1.000đ) và số lượng từ 1. Không trùng mệnh giá. Tối đa 20 mệnh giá, 500 bao mỗi cuộc. Mỗi dòng hiện tỉ lệ phần trăm số bao trên tổng | Bắt buộc |
+| CT-14 | Sửa thông tin | Sửa tên cuộc, tên người lì xì, lời nhắn mở đầu và lời chúc ở trang chi tiết, kể cả khi cuộc đã mở | Bắt buộc |
 | CT-05 | Xác nhận trước khi mở | Hiện tổng số bao và tổng tiền | Bắt buộc |
-| CT-06 | Chia sẻ link | Nút Facebook, Zalo, Messenger và nút sao chép. Link có ảnh và tiêu đề xem trước | Bắt buộc |
-| CT-07 | Chia sẻ mã QR | Hiện QR toàn màn hình để mọi người quét. Trên điện thoại, gửi ảnh QR sang Facebook, Zalo, Messenger bằng menu chia sẻ của máy; trên máy tính, tải ảnh về để gửi | Bắt buộc |
+| CT-06 | Chia sẻ link | Nút Zalo, Messenger và nút sao chép. Link có ảnh và tiêu đề xem trước | Bắt buộc |
+| CT-07 | Chia sẻ mã QR | Hiện QR toàn màn hình để mọi người quét. Trên điện thoại, gửi ảnh QR sang Zalo, Messenger bằng menu chia sẻ của máy; trên máy tính, tải ảnh về để gửi | Bắt buộc |
 | CT-08 | Danh sách cuộc | Tên, trạng thái, số bao đã bốc trên tổng, số lượt chưa trao. Lọc theo trạng thái | Bắt buộc |
 | CT-09 | Xem kết quả | Tên, mệnh giá, giờ bốc, mã lượt bốc, nhãn nghi trùng, trạng thái trao. Tự cập nhật khi có lượt mới. Lọc theo Chưa trao, Đã trao | Bắt buộc |
 | CT-10 | Đổi trạng thái trao | Bấm vào trạng thái ở từng dòng để đổi giữa Chưa trao và Đã trao | Bắt buộc |
 | CT-11 | Điều khiển cuộc | Tạm dừng, mở lại, đóng sớm, thêm bao | Bắt buộc |
-| CT-12 | Lời chúc riêng | Thêm lời chúc của mình, tối đa 120 ký tự mỗi câu; chọn dùng chung với bộ có sẵn hoặc chỉ dùng câu của mình | Nên có |
+| CT-12 | Lời chúc | Chọn câu trong bộ có sẵn và thêm câu của mình, tối đa 120 ký tự mỗi câu. Không chọn câu nào thì dùng cả bộ có sẵn | Nên có |
 | CT-13 | Nhân bản, xuất Excel | Tạo cuộc mới từ cuộc cũ; tải danh sách kết quả | Nên có |
 
 ### Người tham gia
@@ -175,7 +176,7 @@ Màn hình kết quả hiện tên người bốc, mệnh giá và một lời c
 | Trường hợp | Nội dung hiển thị |
 | --- | --- |
 | Vừa bốc xong | “Chúc mừng Lan! Bạn bốc được 50.000đ.” kèm một lời chúc |
-| Mở lại link sau khi đã bốc | “Bạn đã bốc được 50.000đ trong cuộc này.” kèm lời chúc cũ |
+| Mở lại link sau khi đã bốc | Bao đã mở có mệnh giá, kèm lời chúc cũ |
 | Hết bao hoặc đã đóng | “Cuộc bốc thăm đã kết thúc. Chúc bạn năm mới an khang!” |
 | Bao cuối vừa hết khi đang bấm | “Tiếc quá, bao cuối cùng vừa có người bốc.” |
 | Tạm dừng | “Cuộc bốc thăm đang tạm dừng, bạn quay lại sau nhé.” |
@@ -190,8 +191,8 @@ Mã đăng nhập do Zalo Bot gói miễn phí gửi vào Zalo của chủ trì.
 **Lần đầu**
 
 1. Chủ trì nhập số điện thoại trên web.
-2. Web hiện mã liên kết, kèm nút và mã QR mở Zalo Bot.
-3. Chủ trì nhắn mã liên kết cho bot. Bot trả lời bằng mã đăng nhập 6 số.
+2. Web nhắc nhắn số đó cho bot, kèm nút và mã QR mở Zalo Bot.
+3. Chủ trì nhắn số điện thoại cho bot. Bot trả lời bằng mã đăng nhập 6 số.
 4. Chủ trì nhập mã 6 số vào màn hình web. Số điện thoại được liên kết với Zalo đó.
 
 **Các lần sau**
@@ -222,7 +223,7 @@ Nếu không tạo được bot, chuyển sang đăng nhập bằng Google.
 
 ### Quy tắc mã đăng nhập
 
-- **ZL-01.** Mã liên kết và mã đăng nhập dùng một lần, hiệu lực 5 phút. Nhập sai 5 lần thì khóa 15 phút.
+- **ZL-01.** Mã đăng nhập dùng một lần, hiệu lực 5 phút. Nhập sai 5 lần thì khóa 15 phút.
 - **ZL-02.** Gửi lại mã sau 60 giây, tối đa 5 mã mỗi số mỗi ngày.
 - **ZL-03.** Mỗi số điện thoại liên kết với một Zalo. Số đã liên kết thì mã chỉ gửi đến Zalo đó; người khác nhập số này không chiếm được tài khoản.
 - **ZL-04.** Mã đăng nhập chỉ dùng được trên trình duyệt đã yêu cầu mã. Tin của bot nhắc không gửi mã cho người khác.
@@ -249,11 +250,11 @@ Nếu không tạo được bot, chuyển sang đăng nhập bằng Google.
 
 Phiên bản đầu đạt khi tất cả kịch bản dưới đây chạy đúng.
 
-1. Số điện thoại mới: nhắn mã liên kết cho bot, nhận mã 6 số trong Zalo, nhập đúng thì đăng nhập được.
+1. Số điện thoại mới: nhắn số đó cho bot, nhận mã 6 số trong Zalo, nhập đúng thì đăng nhập được.
 2. Số đã liên kết: nhắn “MA” cho bot luôn lấy được mã, kể cả khi bot không tự gửi.
 3. Người khác nhập số đã liên kết từ Zalo của họ: không đăng nhập được.
 4. Nhập mã sai, hết hạn hoặc đã dùng: không đăng nhập được và có thông báo rõ.
-5. Chia sẻ link và ảnh QR từ điện thoại sang Facebook, Zalo, Messenger: người nhận mở đúng cuộc bốc thăm.
+5. Chia sẻ link và ảnh QR từ điện thoại sang Zalo, Messenger: người nhận mở đúng cuộc bốc thăm.
 6. Bốc xong rồi tải lại trang 10 lần: luôn thấy cùng một kết quả và cùng một lời chúc, số bao chỉ giảm 1.
 7. Quét lại mã QR nhiều lần bằng cùng ứng dụng trên một máy: luôn thấy kết quả cũ.
 8. Quét cùng mã QR bằng hai điện thoại khác nhau: cả hai đều bốc được.

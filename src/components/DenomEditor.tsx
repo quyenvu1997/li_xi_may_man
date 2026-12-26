@@ -7,6 +7,8 @@ const QUICK = [10_000, 20_000, 50_000, 100_000, 200_000, 500_000];
 
 export const toDenoms = (rows: Row[]): Denom[] => rows.filter((r) => r.value).map(({ value, count }) => ({ value, count }));
 
+const percent = (n: number) => `${String(Math.round(n * 1000) / 10).replace('.', ',')}%`;
+
 /** Lỗi của một dòng, hoặc chuỗi rỗng. */
 function rowError(row: Row, rows: Row[]) {
   if (!row.value) return '';
@@ -48,6 +50,7 @@ export function DenomEditor({ rows, onChange, limits, existing = [] }: {
                   onBlur={() => r.value > 0 && r.value < 1000 && patch(r.key, { value: r.value * 1000 })} />
                 <span aria-hidden>đ</span>
               </div>
+              {!existing.length && r.value > 0 && r.count > 0 && <p className="share-of small muted num"><b>{percent(r.count / bags)}</b> ({r.count}/{bags} bao)</p>}
               <div className="stepper">
                 <button type="button" aria-label="Bớt một bao" onClick={() => patch(r.key, { count: Math.max(1, r.count - 1) })}>−</button>
                 <input inputMode="numeric" className="num" aria-label="Số bao" value={r.count || ''}

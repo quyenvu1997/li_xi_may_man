@@ -75,7 +75,7 @@ async function login(phone, zaloId) {
   const b = browser();
   const s = await b('POST', '/api/auth/start', { phone });
   assert.equal(s.data.mode, 'link');
-  const { reply } = await say(zaloId, s.data.linkCode);
+  const { reply } = await say(zaloId, phone);
   assert.equal((await b('POST', '/api/auth/verify', { code: codeIn(reply) })).status, 200);
   return b;
 }
@@ -100,10 +100,10 @@ test('KB 1, 2, 3, 4: đăng nhập qua Zalo', async () => {
   assert.equal((await b('POST', '/api/auth/start', { phone: '12345' })).status, 400);
   const s = await b('POST', '/api/auth/start', { phone: `+84 ${phoneNo(99).slice(1)}` });
   assert.equal(s.data.mode, 'link');
-  assert.equal((await say(zaloNo(99), s.data.linkCode, { secret: 'sai' })).status, 403);
-  const code = codeIn((await say(zaloNo(99), s.data.linkCode)).reply);
+  assert.equal((await say(zaloNo(99), phoneNo(99), { secret: 'sai' })).status, 403);
+  const code = codeIn((await say(zaloNo(99), phoneNo(99))).reply);
   assert.ok(code);
-  assert.match((await say(zaloNo(97), s.data.linkCode)).reply, /không đúng hoặc đã hết hạn/, 'mã liên kết dùng một lần');
+  assert.equal(codeIn((await say(zaloNo(97), phoneNo(99))).reply), undefined, 'số đã nối thì Zalo khác không chen vào được');
   assert.match((await b('POST', '/api/auth/verify', { code: wrongOf(code) })).data.error, /Mã không đúng/);
   assert.equal((await browser()('POST', '/api/auth/verify', { code })).status, 400, 'mã chỉ dùng trên trình duyệt đã yêu cầu');
   assert.equal((await b('POST', '/api/auth/verify', { code })).status, 200);
@@ -203,6 +203,7 @@ test('KB 14, 15: trạng thái trao và quyền xem', async () => {
   assert.equal((await b('GET', `/api/campaigns/${id}/export`)).status, 404);
   assert.equal((await act(b, id, 'close')).status, 404);
   assert.equal((await act(b, id, 'clone')).status, 404);
+  assert.equal((await act(b, id, 'editInfo', campaign([]))).status, 404);
   assert.equal((await b('DELETE', `/api/campaigns/${id}`)).status, 404);
   assert.equal((await b('PATCH', `/api/campaigns/${id}/draws/${d.id}`, { delivered: true })).status, 404);
   assert.equal((await browser()('GET', `/api/campaigns/${id}`)).status, 401);
@@ -242,6 +243,11 @@ test('Vòng đời cuộc: nháp, tạm dừng, thêm bao, đóng, nhân bản, 
   assert.equal((await act(host, id, 'resume')).status, 409, 'không mở lại được');
   assert.equal((await pick(await guest(id), id)).data.code, 'ended');
   assert.equal((await state(g, id)).kind, 'result');
+  const info = { name: 'Tên mới', hostName: 'Cô Tư', message: '', wishes: ['Câu mới'], wishMode: 'own' };
+  assert.equal((await act(host, id, 'editInfo', { ...info, name: 'x' })).status, 400);
+  assert.equal((await act(host, id, 'editInfo', { ...info, denoms: [{ value: 9000, count: 9 }], status: 'open' })).status, 200);
+  const edited = (await host('GET', `/api/campaigns/${id}`)).data.campaign;
+  assert.deepEqual([edited.name, edited.hostName, edited.wishes, edited.status, edited.total], ['Tên mới', 'Cô Tư', ['Câu mới'], 'ended', 5], 'chỉ sửa thông tin, không đụng tới bao và trạng thái');
   const copy = (await act(host, id, 'clone')).data.id;
   assert.notEqual(copy, id);
   assert.equal((await host('GET', `/api/campaigns/${copy}`)).data.campaign.status, 'draft');
@@ -253,6 +259,16 @@ test('Vòng đời cuộc: nháp, tạm dừng, thêm bao, đóng, nhân bản, 
   await new Promise((r) => setTimeout(r, 2600));
   assert.equal((await state(g, timed)).kind, 'ended');
   assert.equal((await browser()('GET', '/api/cron/cleanup')).status, 403);
+});
+
+test('Lời chúc chọn từ bộ có sẵn vẫn hợp với mệnh giá', async () => {
+  const host = await login(phoneNo(10), zaloNo(10));
+  const small = 'Nhỏ mà có võ, may mắn cả năm!', big = 'Thần Tài vừa gọi đúng tên bạn đấy!';
+  const id = await open(host, [{ value: 1000, count: 4 }, { value: 5000, count: 4 }], { wishes: [small, big], wishMode: 'own' });
+  for (let i = 0; i < 8; i++) {
+    const { draw } = (await pick(await guest(id), id)).data;
+    assert.equal(draw.wish, draw.value === 1000 ? small : big);
+  }
 });
 
 test('500 bao mở được, thêm bao trong lúc có người bốc không làm mất hay nhân đôi bao', async () => {

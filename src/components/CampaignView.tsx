@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, messageOf } from '@/lib/api';
-import { findSuspects, money, sumMoney, time, type Campaign, type Draw, type Limits } from '@/lib/shared';
+import { ALL_WISHES, findSuspects, money, sumMoney, time, type Campaign, type Draw, type Limits } from '@/lib/shared';
+import { InfoFields } from './CampaignForm';
 import { DenomEditor, toDenoms, type Row } from './DenomEditor';
 import { ShareBox } from './ShareBox';
 import { Bar, Dialog, Note, StatusPill } from './ui';
+import { selectedWishes, toWishes, WishPicker } from './WishPicker';
 
 type Updates = { campaign: Campaign; draws: Draw[]; cursor: number };
 type Ask = { title: string; text: string; yes: string; run: () => Promise<unknown> };
@@ -20,6 +22,7 @@ export function CampaignView({ initial, limits, retentionDays }: { initial: Upda
   const [filter, setFilter] = useState<Filter>('all');
   const [ask, setAsk] = useState<Ask | null>(null);
   const [adding, setAdding] = useState<Row[] | null>(null);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [offline, setOffline] = useState(false);
@@ -85,6 +88,7 @@ export function CampaignView({ initial, limits, retentionDays }: { initial: Upda
       await fn();
       setAsk(null);
       setAdding(null);
+      setEditing(false);
     } catch (e) {
       setError(messageOf(e));
     }
@@ -159,10 +163,11 @@ export function CampaignView({ initial, limits, retentionDays }: { initial: Upda
             <button className="btn" onClick={() => { setError(''); setAdding([{ key: 0, value: 0, count: 1 }]); }}>Thêm bao</button>
             <button className="btn danger" onClick={() => setAsk(askClose)}>Đóng cuộc</button>
           </>}
+          {!draft && <button className="btn" onClick={() => { setError(''); setEditing(true); }}>Sửa thông tin</button>}
           {!draft && <button className="btn" disabled={busy} onClick={clone}>Nhân bản</button>}
           {(draft || campaign.status === 'ended') && <button className="btn danger" onClick={() => setAsk(askDelete)}>Xóa</button>}
         </div>
-        {error && !ask && !adding && <p className="error" role="alert">{error}</p>}
+        {error && !ask && !adding && !editing && <p className="error" role="alert">{error}</p>}
         {offline && <p className="notice" role="status">Mất kết nối, kết quả có thể chưa mới nhất. Trang đang tự thử lại.</p>}
       </header>
 
@@ -177,7 +182,7 @@ export function CampaignView({ initial, limits, retentionDays }: { initial: Upda
             <p><span className="muted">Người lì xì:</span> {campaign.hostName}</p>
             {campaign.message && <p><span className="muted">Lời nhắn:</span> {campaign.message}</p>}
             <p><span className="muted">Kết thúc:</span> {campaign.endsAt ? time(campaign.endsAt) : 'khi hết bao hoặc khi bạn đóng'}</p>
-            {campaign.wishes.length > 0 && <p><span className="muted">Lời chúc riêng:</span> {campaign.wishes.length} câu{campaign.wishMode === 'own' ? ', chỉ dùng câu của bạn' : ', dùng cùng bộ có sẵn'}</p>}
+            <p><span className="muted">Lời chúc:</span> {campaign.wishMode === 'own' ? `${campaign.wishes.length} câu bạn đã chọn` : `${ALL_WISHES.length} câu có sẵn${campaign.wishes.length ? ` và ${campaign.wishes.length} câu của bạn` : ''}`}</p>
             <p className="small muted">Link và mã QR có ngay sau khi bạn mở.</p>
           </section>
           {breakdown}
@@ -260,7 +265,34 @@ export function CampaignView({ initial, limits, retentionDays }: { initial: Upda
           </div>
         )}
       </Dialog>
+      <Dialog open={editing} onClose={() => { setEditing(false); setError(''); }} label="Sửa thông tin cuộc">
+        <EditInfo campaign={campaign} maxWishLength={limits.maxWishLength} busy={busy} error={error} onCancel={() => setEditing(false)} onSave={(data) => change('editInfo', data)} />
+      </Dialog>
       <div role="status">{toastText && <div className="toast">{toastText}</div>}</div>
     </div>
+  );
+}
+
+function EditInfo({ campaign, maxWishLength, busy, error, onCancel, onSave }: {
+  campaign: Campaign; maxWishLength: number; busy: boolean; error: string; onCancel: () => void; onSave: (data: object) => void;
+}) {
+  const [wishes, setWishes] = useState(() => selectedWishes(campaign));
+  function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    onSave({ name: f.get('name'), hostName: f.get('hostName'), message: f.get('message'), ...toWishes(wishes, f.get('newWish')) });
+  }
+  return (
+    <form className="stack" onSubmit={save}>
+      <h2>Sửa thông tin cuộc</h2>
+      <InfoFields initial={campaign} hostName={campaign.hostName} />
+      <WishPicker value={wishes} onChange={setWishes} maxLength={maxWishLength} />
+      <p className="small muted">Lời chúc mới chỉ áp dụng cho các lượt bốc sau. Người đã bốc giữ nguyên câu cũ.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button type="button" className="btn" onClick={onCancel}>Hủy</button>
+        <button className="btn primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
+      </div>
+    </form>
   );
 }

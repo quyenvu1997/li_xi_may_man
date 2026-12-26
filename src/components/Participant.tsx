@@ -92,7 +92,8 @@ export function Participant({ code, initial, retentionDays }: { code: string; in
       <div className="play">
         {fresh && <Confetti />}
         <Envelope mood={fresh ? 'opened fresh' : 'opened'} value={draw.value} />
-        <h1 ref={heading} tabIndex={-1}>
+        {/* Mở lại link: số tiền đã có trên bao, dòng này chỉ cho trình đọc màn hình. */}
+        <h1 ref={heading} tabIndex={-1} className={fresh ? undefined : 'sr'}>
           {fresh ? <>Chúc mừng {draw.name}! Bạn bốc được {money(draw.value)}.</> : <>Bạn đã bốc được {money(draw.value)} trong cuộc này.</>}
         </h1>
         <p className="quote">{draw.wish}</p>

@@ -13,7 +13,7 @@ import { sumBags, type Campaign, type Denom, type Draw, type MyDraw, type Public
 import { pickWish } from './wishes';
 
 const MAX_VALUE = 100_000_000;
-const MAX_WISHES = 30;
+const MAX_WISHES = 50;
 const LINK_ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 const campaigns = () => db().collection('campaigns');
@@ -63,23 +63,28 @@ function checkSize(denoms: Denom[]) {
   if (sumBags(denoms) > CFG.maxBags) throw new AppError(400, `Mỗi cuộc tối đa ${CFG.maxBags} bao.`);
 }
 
+/** Phần sửa được cả sau khi mở cuộc. */
+function parseInfo(b: Record<string, unknown>) {
+  const wishes = (Array.isArray(b.wishes) ? b.wishes : [])
+    .map((w) => text(w, 'Mỗi lời chúc', 0, CFG.maxWishLength)).filter(Boolean);
+  if (wishes.length > MAX_WISHES) throw new AppError(400, `Tối đa ${MAX_WISHES} lời chúc.`);
+  const wishMode = b.wishMode === 'own' ? ('own' as const) : ('both' as const);
+  if (wishMode === 'own' && !wishes.length) throw new AppError(400, 'Bạn chọn ít nhất một lời chúc nhé.');
+  return {
+    name: text(b.name, 'Tên cuộc', 2, 80),
+    hostName: text(b.hostName, 'Tên người lì xì', 2, 40),
+    message: text(b.message, 'Lời nhắn', 0, 300),
+    wishes, wishMode,
+  };
+}
+
 function parseInput(b: Record<string, unknown>) {
   const denoms = parseDenoms(b.denoms);
   const endsAt = b.endsAt == null ? null : Number(b.endsAt);
   if (endsAt !== null && !(Number.isSafeInteger(endsAt) && endsAt > Date.now())) {
     throw new AppError(400, 'Giờ kết thúc phải ở sau thời điểm hiện tại.');
   }
-  const wishes = (Array.isArray(b.wishes) ? b.wishes : [])
-    .map((w) => text(w, 'Mỗi lời chúc', 0, CFG.maxWishLength)).filter(Boolean);
-  if (wishes.length > MAX_WISHES) throw new AppError(400, `Tối đa ${MAX_WISHES} lời chúc riêng.`);
-  const wishMode = b.wishMode === 'own' ? ('own' as const) : ('both' as const);
-  if (wishMode === 'own' && !wishes.length) throw new AppError(400, 'Bạn thêm ít nhất một lời chúc riêng, hoặc chọn dùng chung với bộ có sẵn.');
-  return {
-    name: text(b.name, 'Tên cuộc', 2, 80),
-    hostName: text(b.hostName, 'Tên người chủ trì', 2, 40),
-    message: text(b.message, 'Lời nhắn', 0, 300),
-    endsAt, denoms, total: sumBags(denoms), wishes, wishMode,
-  };
+  return { ...parseInfo(b), endsAt, denoms, total: sumBags(denoms) };
 }
 
 // ---------- Chủ trì ----------
@@ -143,6 +148,9 @@ export async function runAction(phone: string, id: string, b: Record<string, unk
         if (c.endsAt && c.endsAt <= Date.now()) throw new AppError(400, 'Giờ kết thúc đã qua. Bạn sửa lại trước khi mở nhé.');
         for (const d of c.denoms) for (let i = 0; i < d.count; i++) tx.create(bagsOf(ref).doc(), { value: d.value, taken: false });
         tx.update(ref, { status: 'open', ...(c.endsAt ? { purgeAt: c.endsAt + CFG.retentionDays * DAY } : {}) });
+        return;
+      case 'editInfo':
+        tx.update(ref, parseInfo(b));
         return;
       case 'pause':
         need('open');

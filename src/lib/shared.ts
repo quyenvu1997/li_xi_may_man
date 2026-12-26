@@ -42,6 +42,28 @@ export const STATUS_LABEL: Record<Status, string> = {
   draft: 'Nháp', open: 'Đang mở', paused: 'Tạm dừng', ended: 'Đã kết thúc',
 };
 
+export const WISHES = {
+  common: [
+    'Năm mới an khang, cười vang cả xóm!',
+    'Sức khỏe dẻo dai, niềm vui kéo dài!',
+    'Cả năm may mắn, muộn phiền né xa!',
+    'Ăn Tết thật no, cả năm khỏi lo!',
+    'Tay mát thế này, cả năm hái lộc!',
+    'Đi đâu cũng gặp người thương, làm gì cũng gặp đường thông!',
+  ],
+  small: [
+    'Lộc nhỏ mở hàng, lộc to xếp hàng phía sau!',
+    'Nhỏ mà có võ, may mắn cả năm!',
+    'Bao này nhẹ ví nhưng nặng tình!',
+  ],
+  big: [
+    'Thần Tài vừa gọi đúng tên bạn đấy!',
+    'Đỏ quá! Nhớ khao cả nhà ly trà nhé!',
+    'Trúng đậm rồi, năm nay ai chơi lại bạn!',
+  ],
+};
+export const ALL_WISHES = [...WISHES.common, ...WISHES.small, ...WISHES.big];
+
 export const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const money = (n: number) => `${num(n)}đ`;
 export const sumBags = (d: Denom[]) => d.reduce((s, x) => s + x.count, 0);
