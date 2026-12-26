@@ -168,8 +168,6 @@ input::placeholder, textarea::placeholder { color: #8b767b; }
 .stats dt { font-size: .8125rem; color: var(--muted); }
 .stats dd { font: 400 1.25rem/1.3 var(--font-display); }
 .break li { display: grid; grid-template-columns: 104px 1fr auto; gap: 12px; align-items: center; padding: 5px 0; }
-.share { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.share .btn { padding: 10px 6px; font-size: .9375rem; }
 .linkbox { display: flex; gap: 8px; }
 .linkbox .btn { white-space: nowrap; }
 .linkbox input { font-size: .9375rem; min-width: 0; }
@@ -218,7 +216,7 @@ dialog.full .qr { max-width: min(92vw, 62dvh); }
 .play h1 { color: var(--gold); font-size: clamp(1.75rem, 7.5vw, 2.375rem); outline: none; }
 .play form { width: 100%; background: #fff; color: var(--ink); border-radius: 20px; padding: 18px; text-align: left; display: grid; gap: 14px; }
 .notes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.quote { font-size: 1.125rem; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
+.quote { outline: none; font-size: 1.125rem; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
 
 /* Bao lì xì */
 .env { position: relative; width: 190px; height: 250px; margin-top: 12px; }

@@ -19,7 +19,7 @@ const COLORS = ['#ffc93c', '#ff6b6b', '#fff', '#5fd0a5', '#ff9ec4'];
 
 function Envelope({ mood, value }: { mood: 'idle' | 'shaking' | 'opened' | 'opened fresh' | ''; value?: number }) {
   return (
-    <div className={`env ${mood}`} aria-hidden>
+    <div className={`env ${mood}`} aria-hidden={!value}>
       <div className="back" />
       <div className={`slip v${value}`}>{value && <b>{money(value)}</b>}</div>
       <div className="front"><span>Cung chúc tân xuân</span></div>
@@ -92,11 +92,7 @@ export function Participant({ code, initial, retentionDays }: { code: string; in
       <div className="play">
         {fresh && <Confetti />}
         <Envelope mood={fresh ? 'opened fresh' : 'opened'} value={draw.value} />
-        {/* Mở lại link: số tiền đã có trên bao, dòng này chỉ cho trình đọc màn hình. */}
-        <h1 ref={heading} tabIndex={-1} className={fresh ? undefined : 'sr'}>
-          {fresh ? <>Chúc mừng {draw.name}! Bạn bốc được {money(draw.value)}.</> : <>Bạn đã bốc được {money(draw.value)} trong cuộc này.</>}
-        </h1>
-        <p className="quote">{draw.wish}</p>
+        <p ref={heading} tabIndex={-1} className="quote">{draw.wish}</p>
         <dl className="meta num">
           <div><dt>Giờ bốc</dt><dd>{time(draw.at)}</dd></div>
           <div><dt>Mã lượt bốc</dt><dd>{draw.code}</dd></div>

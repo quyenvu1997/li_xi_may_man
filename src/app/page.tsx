@@ -13,7 +13,7 @@ export default async function Home() {
           <p className="lead">Bạn chọn mệnh giá và số bao. Mọi người quét một mã QR, nhập tên rồi bốc. Ai được bao nhiêu, đã trao hay chưa, bạn xem ngay trên web.</p>
           <ol className="intro">
             <li>Tạo cuộc, nhập mệnh giá và số bao</li>
-            <li>Gửi link hoặc mã QR qua Zalo, Messenger</li>
+            <li>Gửi link hoặc mã QR cho mọi người</li>
             <li>Xem kết quả và đánh dấu khi đã trao</li>
           </ol>
         </section>

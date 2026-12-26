@@ -13,7 +13,7 @@ Hệ thống chỉ quản lý ai được bao nhiêu và đã trao hay chưa. Vi
 | Đăng nhập của chủ trì | Nhập số điện thoại, nhận mã qua Zalo, nhập mã trên màn hình |
 | Kênh gửi mã | Zalo Bot gói miễn phí. Lần đầu chủ trì mở bot và nhắn một tin để liên kết |
 | Cách tham gia | Một link chung kèm mã QR, nhiều người cùng truy cập |
-| Chia sẻ | Chia sẻ link và mã QR qua Zalo, Messenger |
+| Chia sẻ | Sao chép link, gửi hoặc tải ảnh mã QR |
 | Chống bốc lại | Chặn bốc lần hai trên cùng trình duyệt. Thiết bị khác vẫn bốc được |
 | Màn hình kết quả | Hiện mệnh giá kèm một lời chúc vui vẻ, may mắn |
 | Quản lý kết quả | Chủ trì xem trên web và bấm để đổi giữa Chưa trao và Đã trao. Không cần xét duyệt, không gửi kết quả qua Zalo |
@@ -40,7 +40,7 @@ Hệ thống có hai vai trò. Chủ trì đăng nhập bằng số điện tho�
 2. Nhập mã 6 số nhận trong Zalo vào màn hình web để vào trang quản lý.
 3. Tạo cuộc bốc thăm: đặt tên, nhập các mệnh giá và số lượng, thêm lời chúc riêng nếu muốn.
 4. Xem lại tổng số bao và tổng tiền, rồi bấm mở bốc thăm. Hệ thống sinh link và mã QR.
-5. Chia sẻ link hoặc mã QR qua Zalo, Messenger.
+5. Sao chép link hoặc lấy ảnh mã QR để gửi cho mọi người.
 6. Theo dõi người bốc và kết quả trên web.
 7. Trao lì xì bên ngoài hệ thống, rồi bấm vào trạng thái để đổi từ Chưa trao sang Đã trao.
 
@@ -129,8 +129,8 @@ Các giới hạn bằng số là giá trị đề xuất, nên để trong cấ
 | CT-04 | Nhập mệnh giá | Mỗi dòng gồm mệnh giá (bội số của 1.000đ) và số lượng từ 1. Không trùng mệnh giá. Tối đa 20 mệnh giá, 500 bao mỗi cuộc. Mỗi dòng hiện tỉ lệ phần trăm số bao trên tổng | Bắt buộc |
 | CT-14 | Sửa thông tin | Sửa tên cuộc, tên người lì xì, lời nhắn mở đầu và lời chúc ở trang chi tiết, kể cả khi cuộc đã mở | Bắt buộc |
 | CT-05 | Xác nhận trước khi mở | Hiện tổng số bao và tổng tiền | Bắt buộc |
-| CT-06 | Chia sẻ link | Nút Zalo, Messenger và nút sao chép. Link có ảnh và tiêu đề xem trước | Bắt buộc |
-| CT-07 | Chia sẻ mã QR | Hiện QR toàn màn hình để mọi người quét. Trên điện thoại, gửi ảnh QR sang Zalo, Messenger bằng menu chia sẻ của máy; trên máy tính, tải ảnh về để gửi | Bắt buộc |
+| CT-06 | Chia sẻ link | Nút sao chép link. Link có ảnh và tiêu đề xem trước | Bắt buộc |
+| CT-07 | Chia sẻ mã QR | Hiện QR toàn màn hình để mọi người quét. Trên điện thoại, gửi ảnh QR bằng menu chia sẻ của máy; trên máy tính, tải ảnh về để gửi | Bắt buộc |
 | CT-08 | Danh sách cuộc | Tên, trạng thái, số bao đã bốc trên tổng, số lượt chưa trao. Lọc theo trạng thái | Bắt buộc |
 | CT-09 | Xem kết quả | Tên, mệnh giá, giờ bốc, mã lượt bốc, nhãn nghi trùng, trạng thái trao. Tự cập nhật khi có lượt mới. Lọc theo Chưa trao, Đã trao | Bắt buộc |
 | CT-10 | Đổi trạng thái trao | Bấm vào trạng thái ở từng dòng để đổi giữa Chưa trao và Đã trao | Bắt buộc |
@@ -150,7 +150,7 @@ Các giới hạn bằng số là giá trị đề xuất, nên để trong cấ
 
 ### Lời chúc trên màn hình kết quả
 
-Màn hình kết quả hiện tên người bốc, mệnh giá và một lời chúc. Ví dụ: “Chúc mừng Lan! Bạn bốc được 50.000đ. Tay mát thế này, cả năm hái lộc!”
+Màn hình kết quả hiện bao đã mở có mệnh giá và một lời chúc. Ví dụ: “50.000đ. Tay mát thế này, cả năm hái lộc!”
 
 | Nhóm | Khi nào dùng | Lời chúc có sẵn |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Màn hình kết quả hiện tên người bốc, mệnh giá và một lời c
 
 | Trường hợp | Nội dung hiển thị |
 | --- | --- |
-| Vừa bốc xong | “Chúc mừng Lan! Bạn bốc được 50.000đ.” kèm một lời chúc |
+| Vừa bốc xong | Bao mở ra có mệnh giá, kèm một lời chúc |
 | Mở lại link sau khi đã bốc | Bao đã mở có mệnh giá, kèm lời chúc cũ |
 | Hết bao hoặc đã đóng | “Cuộc bốc thăm đã kết thúc. Chúc bạn năm mới an khang!” |
 | Bao cuối vừa hết khi đang bấm | “Tiếc quá, bao cuối cùng vừa có người bốc.” |
@@ -254,7 +254,7 @@ Phiên bản đầu đạt khi tất cả kịch bản dưới đây chạy đú
 2. Số đã liên kết: nhắn “MA” cho bot luôn lấy được mã, kể cả khi bot không tự gửi.
 3. Người khác nhập số đã liên kết từ Zalo của họ: không đăng nhập được.
 4. Nhập mã sai, hết hạn hoặc đã dùng: không đăng nhập được và có thông báo rõ.
-5. Chia sẻ link và ảnh QR từ điện thoại sang Zalo, Messenger: người nhận mở đúng cuộc bốc thăm.
+5. Gửi link đã sao chép và ảnh QR từ điện thoại: người nhận mở đúng cuộc bốc thăm.
 6. Bốc xong rồi tải lại trang 10 lần: luôn thấy cùng một kết quả và cùng một lời chúc, số bao chỉ giảm 1.
 7. Quét lại mã QR nhiều lần bằng cùng ứng dụng trên một máy: luôn thấy kết quả cũ.
 8. Quét cùng mã QR bằng hai điện thoại khác nhau: cả hai đều bốc được.
